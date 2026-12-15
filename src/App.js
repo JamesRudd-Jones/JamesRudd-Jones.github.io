@@ -64,7 +64,7 @@ function App() {
       left: 0,
       width: '100%',
       height: '100%',
-      backgroundColor: 'rgba(240, 240, 240, 1.0)', // Choose your desired background color
+      backgroundColor: 'rgba(240, 240, 240, 1.0)', 
       alignItems: 'center',
     },  
     navbarContainer: {
