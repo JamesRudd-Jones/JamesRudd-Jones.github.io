@@ -13,8 +13,13 @@ const THUMBNAIL_MAX_WIDTH = 600;
 const QUALITY = 75;
 
 // Backgrounds are converted to AVIF, which smooths sensor noise rather than turning it into
-// blocky grain like low-quality JPEG does. 65 is ~775 KB per image, 75 is ~1.1 MB, 55 is ~550 KB.
-const BACKGROUND_AVIF_QUALITY = 65;
+// blocky grain like low-quality JPEG does. Resolution matters more than quality here: the page is
+// up to 1800 CSS pixels wide, so high-density screens need more than 1800 real pixels to look sharp.
+// On those screens 2700px at quality 55 is sharper than 1800px at 85, and it is a smaller file.
+const BACKGROUND_MAX_WIDTH = 2700;
+const BACKGROUND_SMALL_WIDTH = 1200; // For phones, which are at most ~1300 real pixels wide
+const BACKGROUND_SMALL_SUFFIX = '-small.avif'; // Keep in step with getBackgroundUrl in App.js
+const BACKGROUND_AVIF_QUALITY = 55;
 const BACKGROUND_AVIF_EFFORT = 4; // Effort 6 gave the same size at 2.5x the encode time
 const BACKGROUND_CONCURRENCY = Math.max(1, Math.floor(os.cpus().length / 2));
 
@@ -41,35 +46,39 @@ async function runPool(items, limit, worker) {
   await Promise.all(runners);
 }
 
-// Convert a background to AVIF and return [oldName, newName] so references can be rewritten
+// Encode a background at the given width, reusing the cached copy if there is one
+async function encodeBackground(file, width) {
+  const avifName = path.basename(file).replace(/\.[^.]+$/, '.avif');
+  const cachePath = path.join(CACHE_DIR, `w${width}-q${BACKGROUND_AVIF_QUALITY}-${avifName}`);
+  if (fs.existsSync(cachePath)) return fs.readFileSync(cachePath);
+
+  const buffer = await sharp(file)
+    .rotate()
+    .resize({ width, withoutEnlargement: true })
+    .avif({ quality: BACKGROUND_AVIF_QUALITY, effort: BACKGROUND_AVIF_EFFORT })
+    .toBuffer();
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  fs.writeFileSync(cachePath, buffer);
+  return buffer;
+}
+
+// Convert a background to full-size and phone-size AVIFs, and return [oldName, newName] for the
+// full-size one so references can be rewritten. App.js works out the phone filename from it.
 async function convertBackground(file) {
   const name = path.basename(file);
   const avifName = name.replace(/\.[^.]+$/, '.avif');
   const avifPath = path.join(path.dirname(file), avifName);
-  const cachePath = path.join(CACHE_DIR, `q${BACKGROUND_AVIF_QUALITY}-${avifName}`);
   const originalSize = fs.statSync(file).size;
 
-  let buffer;
-  let cached = false;
-  if (fs.existsSync(cachePath)) {
-    buffer = fs.readFileSync(cachePath);
-    cached = true;
-  } else {
-    buffer = await sharp(file)
-      .rotate()
-      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-      .avif({ quality: BACKGROUND_AVIF_QUALITY, effort: BACKGROUND_AVIF_EFFORT })
-      .toBuffer();
-    fs.mkdirSync(CACHE_DIR, { recursive: true });
-    fs.writeFileSync(cachePath, buffer);
-  }
+  const full = await encodeBackground(file, BACKGROUND_MAX_WIDTH);
+  const small = await encodeBackground(file, BACKGROUND_SMALL_WIDTH);
 
-  fs.writeFileSync(avifPath, buffer);
+  fs.writeFileSync(avifPath, full);
+  fs.writeFileSync(avifPath.replace(/\.avif$/, BACKGROUND_SMALL_SUFFIX), small);
   fs.unlinkSync(file);
 
-  const origKB = (originalSize / 1024).toFixed(1);
-  const newKB = (buffer.length / 1024).toFixed(1);
-  console.log(`✓ ${path.relative(BUILD_DIR, avifPath)}: ${origKB} KB -> ${newKB} KB (AVIF${cached ? ', cached' : ''})`);
+  const [origKB, fullKB, smallKB] = [originalSize, full.length, small.length].map((b) => (b / 1024).toFixed(1));
+  console.log(`✓ ${path.relative(BUILD_DIR, avifPath)}: ${origKB} KB -> ${fullKB} KB, phone ${smallKB} KB (AVIF)`);
   return [name, avifName];
 }
 
@@ -115,7 +124,7 @@ async function optimiseImages() {
   const backgroundFiles = imageFiles.filter((file) => isBackground(path.basename(file)));
   const otherFiles = imageFiles.filter((file) => !isBackground(path.basename(file)));
 
-  console.log(`\nConverting ${backgroundFiles.length} backgrounds to AVIF (quality ${BACKGROUND_AVIF_QUALITY})...\n`);
+  console.log(`\nConverting ${backgroundFiles.length} backgrounds to AVIF (${BACKGROUND_MAX_WIDTH}px, quality ${BACKGROUND_AVIF_QUALITY})...\n`);
 
   const renames = [];
   await runPool(backgroundFiles, BACKGROUND_CONCURRENCY, async (file) => {

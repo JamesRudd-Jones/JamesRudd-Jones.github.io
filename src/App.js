@@ -17,12 +17,17 @@ const ProjectPageInternationalOneMetre1 = lazy(() => import('./assets/projects/i
 
 const WritingPageDubstepLack = lazy(() => import('./assets/writings/dubstep_lack/writing_page-dubstep_lack'));
 const WritingPagePolachekDesire = lazy(() => import('./assets/writings/polachek_desire/writing_page-polachek_desire'));
+const WritingPageChurchDorian = lazy(() => import('./assets/writings/church_dorian/writing_page-church_dorian'));
 
 const MusicPageWhatsGoodPiano = lazy(() => import('./assets/music/whats_good_piano/music_page-whats_good_piano')); 
 
 const importAll = (r) => r.keys().map(r);
 
 const backgroundImages = importAll(require.context('./assets/images/background_images', false, /\.(png|jpe?g|svg|JPG)$/));
+
+// The production build (optimise-build.mjs) saves a smaller '-small.avif' copy of each background
+// for phones. In development the images are still the original .jpg files, so nothing changes.
+const getBackgroundUrl = (url, isMobile) => (isMobile ? url.replace(/\.avif$/, '-small.avif') : url);
 
 function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -32,7 +37,10 @@ function App() {
   const PercentDiffMiddle = isMobile ? "100%" : "77%";
   const resultantMaxWidth = parseFloat(MaxWidthPage) * parseFloat(PercentDiffMiddle) / 100;
   // const [currentBg, setCurrentBg] = useState(backgroundImages[0]);
-  const [currentBg] = useState(() => backgroundImages[Math.floor(Math.random() * backgroundImages.length)]);
+  // Chosen once on load, so rotating or resizing does not trigger a second download
+  const [currentBg] = useState(() =>
+    getBackgroundUrl(backgroundImages[Math.floor(Math.random() * backgroundImages.length)], isMobile)
+  );
 
   useEffect(() => {
     // const randomIndex = Math.floor(Math.random() * backgroundImages.length);
@@ -144,6 +152,7 @@ function App() {
                 {/* writing page links below for Link routing */}
                 <Route path="/dubstep_lack" element={<WritingPageDubstepLack />} />
                 <Route path="/polachek_desire" element={<WritingPagePolachekDesire />} />
+                <Route path="/church_dorian" element={<WritingPageChurchDorian />} />
 
                 {/* music page links below for Link routing */}
                 <Route path="/whats_good_piano" element={<MusicPageWhatsGoodPiano />} />
