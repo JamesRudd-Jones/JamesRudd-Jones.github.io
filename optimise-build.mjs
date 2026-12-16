@@ -20,6 +20,9 @@ const BACKGROUND_MAX_WIDTH = 2700;
 const BACKGROUND_SMALL_WIDTH = 1200; // For phones, which are at most ~1300 real pixels wide
 const BACKGROUND_SMALL_SUFFIX = '-small.avif'; // Keep in step with getBackgroundUrl in App.js
 const BACKGROUND_AVIF_QUALITY = 55;
+// Slight blur (in pixels, after resizing) to calm the harsh fine detail that phone cameras sharpen, which looks
+// like grain in forest and lichen photos. 0.6 is barely visible, 1.0 is soft and 1.5 is clearly blurred.
+const BACKGROUND_BLUR = 0.6;
 const BACKGROUND_AVIF_EFFORT = 4; // Effort 6 gave the same size at 2.5x the encode time
 const BACKGROUND_CONCURRENCY = Math.max(1, Math.floor(os.cpus().length / 2));
 
@@ -46,15 +49,15 @@ async function runPool(items, limit, worker) {
   await Promise.all(runners);
 }
 
-// Encode a background at the given width, reusing the cached copy if there is one
-async function encodeBackground(file, width) {
+// Encode a background at the given width, reusing the cached copy if there is one. Pass blur to soften it.
+async function encodeBackground(file, width, blur = 0) {
   const avifName = path.basename(file).replace(/\.[^.]+$/, '.avif');
-  const cachePath = path.join(CACHE_DIR, `w${width}-q${BACKGROUND_AVIF_QUALITY}-${avifName}`);
+  const cachePath = path.join(CACHE_DIR, `w${width}-q${BACKGROUND_AVIF_QUALITY}${blur ? `-b${blur}` : ''}-${avifName}`);
   if (fs.existsSync(cachePath)) return fs.readFileSync(cachePath);
 
-  const buffer = await sharp(file)
-    .rotate()
-    .resize({ width, withoutEnlargement: true })
+  let pipeline = sharp(file).rotate().resize({ width, withoutEnlargement: true });
+  if (blur) pipeline = pipeline.blur(blur);
+  const buffer = await pipeline
     .avif({ quality: BACKGROUND_AVIF_QUALITY, effort: BACKGROUND_AVIF_EFFORT })
     .toBuffer();
   fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -70,7 +73,8 @@ async function convertBackground(file) {
   const avifPath = path.join(path.dirname(file), avifName);
   const originalSize = fs.statSync(file).size;
 
-  const full = await encodeBackground(file, BACKGROUND_MAX_WIDTH);
+  // Phones pack pixels too tightly for the grain to show, so only the full-size copy is blurred
+  const full = await encodeBackground(file, BACKGROUND_MAX_WIDTH, BACKGROUND_BLUR);
   const small = await encodeBackground(file, BACKGROUND_SMALL_WIDTH);
 
   fs.writeFileSync(avifPath, full);

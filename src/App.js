@@ -33,9 +33,14 @@ function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   const MaxWidthPage = "1800px"; // Set the maximum width for the page
-  // const PercentDiffMiddle = "75%";
-  const PercentDiffMiddle = isMobile ? "100%" : "77%";
-  const resultantMaxWidth = parseFloat(MaxWidthPage) * parseFloat(PercentDiffMiddle) / 100;
+  // Laid out like a garden bed (the content) with a path (the picture) down each side. The bed is the golden
+  // ratio squared (2.618) times as wide as one path, so the content is 56.7% of the page and each side 21.7%
+  const GoldenRatio = (1 + Math.sqrt(5)) / 2;
+  const GoldenPercent = `${(100 / (1 + 2 / GoldenRatio ** 2)).toFixed(2)}%`;
+  // On small tablets that is too narrow for the navbar links, so stay near 620px (at most 77%) until it fits
+  const ContentWidth = isMobile ? "100%" : `max(${GoldenPercent}, min(77%, 620px))`;
+  // The fixed navbar is sized from the window, not the page, so cap it at the content's widest size
+  const navbarMaxWidth = isMobile ? "100%" : `calc(${MaxWidthPage} * ${parseFloat(GoldenPercent) / 100})`;
   // const [currentBg, setCurrentBg] = useState(backgroundImages[0]);
   // Chosen once on load, so rotating or resizing does not trigger a second download
   const [currentBg] = useState(() =>
@@ -76,8 +81,8 @@ function App() {
       top: '0px', 
       left: '50%',
       transform: 'translateX(-50%)',
-      width: PercentDiffMiddle,
-      maxWidth: resultantMaxWidth,
+      width: ContentWidth,
+      maxWidth: navbarMaxWidth,
       zIndex: 2, // Ensure it's above other content
 
       transition: 'all 0.4s ease-in-out',
@@ -105,9 +110,9 @@ function App() {
       position: 'relative',
       // marginTop: '30px',
       marginTop: isMobile ? '0px' : '30px',
-      width: PercentDiffMiddle,
+      width: ContentWidth,
       // backgroundColor: 'rgba(255, 255, 255, 0.9)',
-      backgroundColor: 'rgba(245, 250, 245, 0.9)',
+      backgroundColor: 'rgba(245, 250, 245, 0.92)',
       minHeight: "100vh",  // Ensures the translucent overlay covers entire page even if content is too short
       zIndex: 0,
       borderRadius: '5px 5px 0 0',

@@ -34,7 +34,7 @@ const Navbar = () => {
       color: '#333',
       fontWeight: 'bold',
       // fontSize: "1.6em"
-      fontSize: "clamp(1.2em, 1.7vw, 1.6em)", 
+      fontSize: "clamp(1.2em, 1.5vw, 1.6em)", 
       padding: "5px 0px", 
       whiteSpace: 'nowrap',
     },
