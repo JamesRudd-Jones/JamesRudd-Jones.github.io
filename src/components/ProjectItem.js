@@ -12,8 +12,9 @@ const ProjectItem = ({ indproject }) => {
     },
     imageContainer: {
       flexShrink: 0,
-      width: '240px',
-      height: '140px', // Ensure a fixed height
+      width: 'min(240px, 45%)', // Shrinks on phones to leave room for the text and buttons
+      aspectRatio: '240 / 140', // Ensure a fixed shape
+      minHeight: 0, // Stops the image inside from stretching that shape
     },
     image: {
       width: '100%',

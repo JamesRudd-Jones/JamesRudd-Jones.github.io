@@ -1,7 +1,15 @@
 // src/data/publicationsData.js
 export const allPublications = [
         {
-          id: '0',
+          id: '4',
+          title: 'Beyond Expected Value: PPO with Distributional Critics for Systematic Conservation Planning',
+          authors: 'Ana Maria Quintero Ossa, Daniele Silvestro, James Rudd-Jones, María Pérez-Ortiz',
+          conference: "NeurIPS 2026: Tackling Climate Change with Machine Learning Workshop",
+          paperLink: "https://arxiv.org/abs/2611.32948",
+          image: require('../images/ana_paper_neurips.png'), 
+        },
+        {
+          id: '3',
           title: 'On Distributional Reinforcement Learning in Chaotic Dynamical Systems',
           authors: 'James Rudd-Jones, Mirco Musolesi, María Pérez-Ortiz',
           conference: "arXiv preprint",
@@ -9,7 +17,7 @@ export const allPublications = [
           image: require('../images/double_gyre_flow_2d_landscape_plots_new-1.png'), 
         },
         {
-          id: '1',
+          id: '2',
           title: 'An Agent-Centric Dynamical Systems Perspective on Multi-Agent Reinforcement Learning',
           authors: 'James Rudd-Jones, María Pérez-Ortiz, Mirco Musolesi',
           conference: "Reinforcement Learning Conference (RLC'2026)",
@@ -17,7 +25,7 @@ export const allPublications = [
           image: require('../images/EXP5_5_hyperparms_sweeps_recurrence-1-1.png'), 
         },
         {
-          id: '2',
+          id: '1',
           title: 'Multi-Agent Reinforcement Learning Simulation for Environmental Policy Synthesis',
           authors: 'James Rudd-Jones, Mirco Musolesi, María Pérez-Ortiz',
           conference: "24th International Conference on Autonomous Agents and Multiagent Systems Blue Sky Ideas Track (AAMAS'2025)",
@@ -25,7 +33,7 @@ export const allPublications = [
           image: require('../images/aamas_paper_image.png'), 
         },
         {
-          id: '3',
+          id: '0',
           title: 'Crafting Desirable Climate Trajectories with RL Explored Socio-Environmental Simulations',
           authors: 'James Rudd-Jones, Fiona Thendean, María Pérez-Ortiz',
           journal: 'Environmental Data Science (EDS) Journal 2025',

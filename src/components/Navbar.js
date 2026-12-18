@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const Navbar = () => {
+const Navbar = ({ cornerRadius }) => {
   const styles = {
     navbg: {
       backgroundColor: '#cad8cd',
       padding: '10px 0',
-      borderRadius: '5px 5px 0 0',
+      borderRadius: `${cornerRadius} ${cornerRadius} 0 0`,
       marginBottom: '20px',
       width: "100%",
     },
@@ -34,7 +34,7 @@ const Navbar = () => {
       color: '#333',
       fontWeight: 'bold',
       // fontSize: "1.6em"
-      fontSize: "clamp(1.2em, 1.5vw, 1.6em)", 
+      fontSize: "clamp(min(1.2em, 4vw), 1.5vw, 1.6em)", // The 4vw lets all the links fit on phones under 390px wide
       padding: "5px 0px", 
       whiteSpace: 'nowrap',
     },
@@ -61,9 +61,9 @@ const Navbar = () => {
             <Link to="/talks" style={styles.navLink}>TALKS</Link>
           </li> */}
 
-          <li style={styles.navItem}>
+          {/* <li style={styles.navItem}>
             <Link to="/writings" style={styles.navLink}>Writings</Link>
-          </li>
+          </li> */}
           {/* <li style={styles.navItem}>
             <Link to="/musics" style={styles.navLink}>Music</Link>
           </li> */}

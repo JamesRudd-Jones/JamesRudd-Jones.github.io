@@ -104,14 +104,14 @@ const Education = () => {
     {
       institution: 'University College London',
       degree: 'MSc Computer Science',
-      thesis: "Multi-Agent Reinforcement Learning for Integrated Assesment Modelling",
+      thesis: "Multi-Agent Reinforcement Learning for Integrated Assessment Modelling",
       supervisor: 'María Pérez-Ortiz',
       years: '2022 - 2023',
       logoSrc: UCLLogo,
     },
     {
       institution: 'University of Southampton',
-      degree: 'BEng Mechnical Engineering / Computational Engineering & Design ',
+      degree: 'BEng Mechanical Engineering / Computational Engineering & Design ',
       thesis: "Utilising Multi-Agent Reinforcement Learning to Generate Fluid Flow",
       supervisor: 'Gabriel Weymouth',
       years: '2019 - 2022',

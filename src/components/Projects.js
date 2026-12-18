@@ -14,7 +14,7 @@ const Projects = () => {
       </p>
 
       <h4>
-        Please email me if you have any questions or ammendments.
+        Please email me if you have any questions or amendments.
       </h4>
 
       <div>

@@ -8,15 +8,12 @@ import { allPublications } from '../assets/publications/publicationData';
 import PublicationItem from './PublicationItem';
 
 const Home = () => {
-  const indicesToDisplay = [0, 1, 3]; // Select publications by their index
-  const nameToHighlight = 'James Rudd-Jones'; // Example name to highlight
+  const idsToDisplay = [3, 2, 0];
+  const nameToHighlight = 'James Rudd-Jones';
 
-  const featuredPublications = indicesToDisplay.map(index => {
-    if (index >= 0 && index < allPublications.length) {
-      return allPublications[index];
-    }
-    return null;
-  }).filter(publication => publication !== null);
+  const featuredPublications = idsToDisplay
+    .map(id => allPublications.find(publication => publication.id === String(id)))
+    .filter(Boolean);
 
   const styles = {
     mainContent: {
@@ -78,9 +75,12 @@ const Home = () => {
               <p style={styles.largerFont}>
                 Hi, I am a fourth year PhD student in Machine Learning at UCL supervised 
                 by <a href="https://www.mariaperezortiz.com/" target="_blank" rel="noopener noreferrer">María Pérez-Ortiz</a> and <a href="https://www.mircomusolesi.org/" target="_blank" rel="noopener noreferrer">Mirco Musolesi</a> as 
-                part of the <a href="https://www.sml-group.cc/" target="_blank" rel="noopener noreferrer">Sustainability and Machine Learning Group</a>. 
-                <br></br> <br></br>
-                I am supported by the UCL EPSRC DTP studentship.
+                part of the <a href="https://www.sml-group.cc/" target="_blank" rel="noopener noreferrer">Sustainability and Machine Learning Group</a> led by <a href="https://www.deisenroth.cc/" target="_blank" rel="noopener noreferrer">Marc Deisenroth</a> and <a href="https://www.mariaperezortiz.com/" target="_blank" rel="noopener noreferrer">María Pérez-Ortiz</a>.
+                <br>
+                </br> 
+                <br>
+                </br>
+                I am supported by a UCL EPSRC DTP studentship.
               </p>
             </div>
           </div>

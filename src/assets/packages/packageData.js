@@ -3,7 +3,7 @@ export const allPackages = [
         {
           id: '5',
           title: 'BifurcaGym',
-          abstract: "A Jax based suite of environments that have non-linear and chaotic dynamics. Containing problems from fields such as classic control, fluid control, fusion control as well as canonical examples of chaotic dynamics such as the Logistic Map or Van der Pol oscillator. ",
+          abstract: "A Jax based suite of environments that have chaotic transition dynamics. Containing problems from fields such as classic control and fluid control as well as canonical examples of chaotic dynamics such as the Logistic Map or Lorenz63 System. ",
           codeLink: "https://github.com/JamesRudd-Jones/BifurcaGym",
           image: require('../images/bifurcagym_pic.png'), 
         },

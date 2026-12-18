@@ -33,6 +33,7 @@ function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   const MaxWidthPage = "1800px"; // Set the maximum width for the page
+  const CornerRadius = "6px"; // Shared by the navbar and the content box so that their corners line up
   // Laid out like a garden bed (the content) with a path (the picture) down each side. The bed is the golden
   // ratio squared (2.618) times as wide as one path, so the content is 56.7% of the page and each side 21.7%
   const GoldenRatio = (1 + Math.sqrt(5)) / 2;
@@ -111,12 +112,32 @@ function App() {
       // marginTop: '30px',
       marginTop: isMobile ? '0px' : '30px',
       width: ContentWidth,
-      // backgroundColor: 'rgba(255, 255, 255, 0.9)',
-      backgroundColor: 'rgba(245, 250, 245, 0.92)',
       minHeight: "100vh",  // Ensures the translucent overlay covers entire page even if content is too short
       zIndex: 0,
-      borderRadius: '5px 5px 0 0',
       transition: 'all 0.4s ease-in-out',
+    },
+    // The overlay's colour is painted by a panel that sticks to the top of the window, so its rounded corners
+    // stay lined up with the navbar's instead of scrolling away and leaving square edges behind it. The track
+    // cuts the panel off at the end of the page, which is where the rounded bottom corners come into view
+    overlayBackgroundTrack: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      overflow: 'clip', // Not 'hidden', as that would stop the panel from sticking
+      borderRadius: `0 0 ${CornerRadius} ${CornerRadius}`,
+    },
+    overlayBackgroundSticky: {
+      position: 'sticky',
+      top: 0,
+      height: 0, // Takes up no room, so it can stay stuck right to the end of the page
+    },
+    overlayBackground: {
+      height: '200vh', // Taller than any window, the track trims off the excess
+      // backgroundColor: 'rgba(255, 255, 255, 0.9)',
+      backgroundColor: 'rgba(245, 250, 245, 0.92)',
+      borderRadius: `${CornerRadius} ${CornerRadius} 0 0`,
     },
     contentWrapper: {
       position: 'relative', 
@@ -135,10 +156,15 @@ function App() {
     <Router>
       <div style={styles.backgroundFill}></div>
       <div style={styles.navbarContainer}>
-        <Navbar />
+        <Navbar cornerRadius={CornerRadius} />
       </div>
       <div style={styles.container}>
         <div style={styles.overlay}>
+          <div style={styles.overlayBackgroundTrack}>
+            <div style={styles.overlayBackgroundSticky}>
+              <div style={styles.overlayBackground}></div>
+            </div>
+          </div>
           <div style={styles.contentWrapper}>
             <Suspense fallback={<div style={{ textAlign: 'center', marginTop: '50px' }}>Loading...</div>}>
               <Routes>
